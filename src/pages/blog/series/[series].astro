@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostList from '../../../components/PostList.astro';
+import { getBlogItems, inSeries } from '../../../data/blog';
+import { pathTo, series } from '../../../data/site';
+
+export function getStaticPaths() {
+  return series.map((item) => ({ params: { series: item.slug }, props: { item } }));
+}
+
+const { item } = Astro.props;
+const posts = inSeries(await getBlogItems(), item.slug);
+const first = posts[0];
+---
+
+<BaseLayout title={item.title} description={item.description}>
+  <div class="container">
+    <header class="page-intro">
+      <a class="back-link" href={pathTo('/blog/')}><span aria-hidden="true">←</span> Blog</a>
+      <h1>{item.title}</h1>
+      <p>{item.description}</p>
+      <div class="series-links">
+        {first && (
+          <a class="button" href={first.href}>
+            Start with the first tutorial
+            <span aria-hidden="true">→</span>
+          </a>
+        )}
+        {'repository' in item && <a class="arrow-link" href={item.repository}>Code examples <span aria-hidden="true">↗</span></a>}
+      </div>
+    </header>
+    <section aria-labelledby="tutorials">
+      <div class="section-heading"><h2 id="tutorials">Tutorials in order</h2></div>
+      {posts.length ? <PostList items={posts} ordered /> : <p>Lessons will appear here as they are published.</p>}
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .series-links { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.15rem; margin-block-start: 1.3rem; }
+</style>

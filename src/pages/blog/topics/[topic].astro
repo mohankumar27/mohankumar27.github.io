@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostList from '../../../components/PostList.astro';
+import { getBlogItems, inTopic } from '../../../data/blog';
+import { pathTo, topics } from '../../../data/site';
+
+export function getStaticPaths() {
+  return topics.map((topic) => ({ params: { topic: topic.slug }, props: { topic } }));
+}
+
+const { topic } = Astro.props;
+const posts = inTopic(await getBlogItems(), topic.slug);
+---
+
+<BaseLayout title={topic.title} description={topic.description}>
+  <div class="container">
+    <header class="page-intro">
+      <a class="back-link" href={pathTo('/blog/')}><span aria-hidden="true">←</span> Blog</a>
+      <h1>{topic.title}</h1>
+      <p>{topic.description}</p>
+    </header>
+    <section aria-label={`Posts about ${topic.title}`}>
+      {posts.length ? <PostList items={posts} /> : <p>Articles on this topic will appear here when they are published.</p>}
+    </section>
+  </div>
+</BaseLayout>

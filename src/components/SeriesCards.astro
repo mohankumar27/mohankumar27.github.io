@@ -1,0 +1,52 @@
+---
+import { pathTo, series } from '../data/site';
+---
+
+<ul class="series-grid" role="list">
+  {series.map(({ slug, title, subject, description }) => (
+    <li>
+      <a href={pathTo(`/blog/series/${slug}/`)} class="series-card">
+        <span class="eyebrow">{subject}</span>
+        <h3>{title}</h3>
+        <p>{description}</p>
+        <span class="series-action">Explore series <span aria-hidden="true">↗</span></span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .series-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .series-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: clamp(1.15rem, 2.8vw, 1.65rem);
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+    background: var(--card-green);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color .15s ease;
+  }
+  li:nth-child(2) .series-card { background: var(--card-neutral); }
+  li:nth-child(3) .series-card { background: var(--card-warm); }
+  .series-grid .series-card:hover { border-color: var(--accent); }
+  h3 { margin: .65rem 0 .5rem; }
+  p { color: var(--muted); margin: 0 0 1.35rem; }
+  .series-action { margin-top: auto; color: var(--accent); font-size: .9rem; font-weight: 680; }
+  .series-card:hover .series-action { text-decoration: underline; }
+  @media (max-width: 46rem) {
+    .series-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .series-card { transition: none; }
+  }
+</style>

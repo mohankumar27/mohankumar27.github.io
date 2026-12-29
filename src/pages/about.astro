@@ -1,0 +1,123 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { series } from '../data/site';
+
+const examples = series.filter((guide) => 'repository' in guide);
+const experience = [
+  {
+    company: 'Cisco',
+    period: '2023–present',
+    summary: 'I joined as a Software Engineer and became a Senior Software Engineer in 2025. I helped migrate service adapters from a monolith to microservices, cutting deployment times by 60%. I also built a personal assistant and integrated MCP servers and skills so engineers can triage production issues from a Webex chat.',
+  },
+  {
+    company: 'Twilio',
+    period: '2022–2023',
+    summary: 'I helped integrate Segment’s customer data platform into Twilio Studio so customers could build workflows for specific audiences.',
+  },
+  {
+    company: 'NortonLifeLock (now Gen Digital)',
+    period: '2021–2022',
+    summary: 'I maintained and deployed a transport service that handled 4 million campaign messages per hour. I also automated the setup of RabbitMQ clusters across AWS and Azure.',
+  },
+  {
+    company: 'Works Applications (India)',
+    period: '2018–2021',
+    summary: 'I built supply chain management screens with Spring Boot and Hibernate, developed React components, and created a Selenium tool to test them.',
+  },
+];
+---
+
+<BaseLayout title="About" description="Mohan Kumar Sagadevan is a Senior Software Engineer at Cisco whose work spans backend engineering, distributed systems, and building reliable AI applications.">
+  <div class="container">
+    <header class="page-intro">
+      <h1>About</h1>
+      <p>I’m Mohan Kumar Sagadevan, a <strong>Senior Software Engineer at Cisco</strong> with <strong>8+ years of experience</strong> building backend services and distributed systems. I apply that experience to AI engineering, building agents that connect language models to tools and enterprise systems. I’m especially interested in what it takes to run AI applications reliably in production.</p>
+    </header>
+
+    <div class="about-content section-rule">
+      <div class="about-details">
+        <section aria-labelledby="experience">
+          <h2 id="experience">Experience</h2>
+          <ul class="experience-list" role="list">
+            {experience.map(({ company, period, summary }) => (
+              <li>
+                <div class="experience-heading">
+                  <h3>{company}</h3>
+                  <span>{period}</span>
+                </div>
+                <p>{summary}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="learning">
+          <h2 id="learning">What I’m learning</h2>
+          <p>I’m learning how to make agent workflows more reliable when they gather context and call tools. I’ve taken Coursera courses on agentic AI and retrieval-augmented generation (RAG), and I’m exploring agent orchestration, context engineering, and fine-tuning.</p>
+        </section>
+      </div>
+
+      <div class="about-details">
+        <section class="stack-panel" aria-labelledby="tech-stack">
+          <h2 id="tech-stack">Tech stack</h2>
+          <dl>
+            <div><dt>Backend and distributed systems</dt><dd>Java, Spring Boot, Hibernate</dd></div>
+            <div><dt>Cloud and delivery</dt><dd>AWS, Azure, Kubernetes, Docker, Terraform, Jenkins, Apache Flink</dd></div>
+            <div><dt>AI projects and tutorials</dt><dd>Python, LangGraph, Spring AI, LangChain4j</dd></div>
+          </dl>
+        </section>
+
+        <section class="education" aria-labelledby="education">
+          <h2 id="education">Education</h2>
+          <p><strong>Madras Institute of Technology</strong><br />B.E. in Electrical, Electronics and Communications Engineering, 2018</p>
+        </section>
+
+        <section class="about-links" aria-labelledby="code-and-examples">
+          <h2 id="code-and-examples">Code and examples</h2>
+          <ul role="list">
+            {examples.map(({ title, repository }) => (
+              <li><a class="arrow-link" href={repository}>{title} examples <span aria-hidden="true">↗</span></a></li>
+            ))}
+            <li><a class="arrow-link" href="https://github.com/mohankumar27/ML-Projects">Python machine learning projects <span aria-hidden="true">↗</span></a></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .about-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 2rem clamp(1.5rem, 5vw, 5rem);
+    padding-block-start: clamp(1.65rem, 4vw, 3.1rem);
+  }
+  .about-content h2 { margin-block-end: .85rem; }
+  .about-content p { max-width: 62ch; }
+  .page-intro strong { color: var(--ink); font-weight: 720; }
+  .about-details { display: grid; gap: clamp(1.55rem, 3.5vw, 2.55rem); }
+  .experience-list { list-style: none; padding: 0; margin: 0; }
+  .experience-list li { border-block-end: 1px solid var(--line); padding-block: .95rem 1.05rem; }
+  .experience-list li:first-child { padding-block-start: .2rem; }
+  .experience-heading { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem; margin-block-end: .42rem; }
+  .experience-heading h3 { margin: 0; }
+  .experience-heading span { color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
+  .stack-panel {
+    padding: 1.45rem;
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+    background: var(--card-green);
+  }
+  .stack-panel h2, .education h2, .about-links h2 { font-size: 2rem; }
+  .stack-panel dl { display: grid; gap: .72rem; margin: 0; }
+  .stack-panel dl div + div { padding-block-start: .66rem; border-block-start: 1px solid var(--line); }
+  .stack-panel dt { color: var(--muted); font-size: .84rem; font-weight: 650; }
+  .stack-panel dd { margin: 0; }
+  .about-links ul { padding: 0; margin: 0; list-style: none; }
+  .about-links li + li { margin-block-start: .35rem; }
+  @media (max-width: 48rem) {
+    .about-content { grid-template-columns: 1fr; }
+  }
+</style>

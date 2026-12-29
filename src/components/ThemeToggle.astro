@@ -1,0 +1,38 @@
+<button class="theme-toggle" id="theme-toggle" type="button" hidden>Light mode</button>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('#theme-toggle');
+  const root = document.documentElement;
+
+  if (button) {
+    const labelFor = (theme: string | undefined) => theme === 'light' ? 'Dark mode' : 'Light mode';
+    button.textContent = labelFor(root.dataset.theme);
+    button.hidden = false;
+
+    button.addEventListener('click', () => {
+      const theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+      root.dataset.theme = theme;
+      button.textContent = labelFor(theme);
+      try {
+        localStorage.setItem('site-theme', theme);
+      } catch {
+        // The new theme applies to the current page even without storage.
+      }
+    });
+  }
+</script>
+
+<style>
+  .theme-toggle {
+    min-block-size: 2.5rem;
+    padding-inline: .78rem;
+    border: 1px solid var(--line);
+    border-radius: .35rem;
+    background: var(--surface);
+    color: var(--ink);
+    font: 650 .84rem var(--sans);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+</style>

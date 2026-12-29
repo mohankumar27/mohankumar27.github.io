@@ -1,0 +1,80 @@
+---
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/newsreader';
+import '../styles/global.css';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { pathTo, site, socialLinks } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalUrl?: string;
+  robots?: string;
+}
+
+const { title, description = site.description, canonicalUrl, robots } = Astro.props;
+const pageTitle = title ? `${title} | ${site.name}` : site.name;
+const canonical = robots === 'noindex' ? undefined : canonicalUrl ?? new URL(Astro.url.pathname, Astro.site).href;
+const pathname = Astro.url.pathname;
+const nav = [
+  { label: 'Blog', href: pathTo('/blog/') },
+  { label: 'About', href: pathTo('/about/') },
+];
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('site-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+        }
+      } catch {
+        // The page still uses the default theme when storage is blocked.
+      }
+    </script>
+    <meta name="description" content={description} />
+    {robots && <meta name="robots" content={robots} />}
+    <title>{pageTitle}</title>
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href={pathTo('/favicon.svg')} />
+    <link rel="alternate" type="application/rss+xml" href={pathTo('/rss.xml')} title={site.name} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="wordmark" href={pathTo('/')}>{site.name}</a>
+        <div class="header-actions">
+          <nav aria-label="Main navigation">
+            {nav.map(({ href, label }) => (
+              <a href={href} aria-current={pathname === href ? 'page' : undefined} class:list={{ active: pathname.startsWith(href) }}>{label}</a>
+            ))}
+            {socialLinks.map(({ href, label }) => <a href={href}>{label} <span aria-hidden="true">↗</span></a>)}
+          </nav>
+          <ThemeToggle />
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a class="wordmark" href={pathTo('/')}>{site.name}</a>
+        <nav aria-label="Find me elsewhere">
+          {socialLinks.map(({ href, label }) => <a href={href}>{label}</a>)}
+          <a href={site.medium}>Medium</a>
+          <a href={pathTo('/rss.xml')}>RSS</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

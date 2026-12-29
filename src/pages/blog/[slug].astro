@@ -1,0 +1,277 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getPublishedPosts, postPath } from '../../data/blog';
+import { pathTo, series } from '../../data/site';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  previous?: CollectionEntry<'blog'>;
+  next?: CollectionEntry<'blog'>;
+}
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+
+  return posts.map((post) => {
+    const { series, seriesOrder } = post.data;
+    const findNeighbor = (order: number) => posts.find((candidate) =>
+      candidate.data.series === series && candidate.data.seriesOrder === order,
+    );
+
+    return {
+      params: { slug: post.id },
+      props: {
+        post,
+        previous: series && seriesOrder ? findNeighbor(seriesOrder - 1) : undefined,
+        next: series && seriesOrder ? findNeighbor(seriesOrder + 1) : undefined,
+      } satisfies Props,
+    };
+  });
+}
+
+const { post, previous, next } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, description, pubDate, updatedDate, mediumUrl, canonicalUrl, tags } = post.data;
+const currentSeries = series.find(({ slug }) => slug === post.data.series);
+const sections = headings.filter(({ depth }) => depth === 2 || depth === 3);
+---
+
+<BaseLayout title={title} description={description} canonicalUrl={canonicalUrl}>
+  <article class="container article">
+    <header class="reading-width article-header">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a class="back-link" href={pathTo('/blog/')}>Blog</a>
+        {currentSeries && (
+          <>
+            <span aria-hidden="true">/</span>
+            <a href={pathTo(`/blog/series/${currentSeries.slug}/`)}>{currentSeries.title}</a>
+          </>
+        )}
+      </nav>
+      <h1>{title}</h1>
+      <p class="article-description">{description}</p>
+      <div class="article-meta">
+        <time datetime={pubDate.toISOString().slice(0, 10)}>{formatDate(pubDate)}</time>
+        {updatedDate && (
+          <span>
+            Updated <time datetime={updatedDate.toISOString().slice(0, 10)}>{formatDate(updatedDate)}</time>
+          </span>
+        )}
+      </div>
+      {tags.length > 0 && <ul class="article-tags" aria-label="Article tags">
+        {tags.map((tag) => <li>{tag}</li>)}
+      </ul>}
+    </header>
+
+    {sections.length >= 3 && (
+      <nav class="reading-width article-toc" aria-labelledby="article-toc-title">
+        <h2 id="article-toc-title">On this page</h2>
+        <ul>
+          {sections.map(({ slug, text, depth }) => (
+            <li class:list={{ subsection: depth === 3 }}><a href={`#${encodeURIComponent(slug)}`}>{text}</a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <div class="reading-width article-content">
+      <Content />
+    </div>
+
+    {(mediumUrl || previous || next) && (
+      <footer class="reading-width article-footer">
+        {mediumUrl && <p><a href={mediumUrl}>Originally published on Medium</a></p>}
+        {(previous || next) && (
+          <nav class="article-pagination" aria-label="Series navigation">
+            {previous && (
+              <a href={postPath(previous.id)} rel="prev">
+                <span>Previous in series</span>
+                {previous.data.title}
+              </a>
+            )}
+            {next && (
+              <a href={postPath(next.id)} rel="next">
+                <span>Next in series</span>
+                {next.data.title}
+              </a>
+            )}
+          </nav>
+        )}
+      </footer>
+    )}
+  </article>
+</BaseLayout>
+
+<style>
+  .article {
+    padding-block: clamp(2.5rem, 6vw, 5rem) 5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .article-header {
+    margin-block-end: 2rem;
+  }
+
+  .breadcrumbs,
+  .article-meta,
+  .article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .breadcrumbs {
+    margin-block-end: 1.25rem;
+  }
+
+  .article-header h1 {
+    margin: 0;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .article-description {
+    margin-block: 0.9rem 1rem;
+    font-size: clamp(1.1rem, 2.3vw, 1.3rem);
+    line-height: 1.55;
+  }
+
+  .article-meta,
+  .article-tags {
+    color: var(--muted, #536361);
+  }
+
+  .article-tags {
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .article-toc {
+    padding: 1rem 1.25rem;
+    margin-block-end: 2.25rem;
+    border: 1px solid var(--line, #d5ded8);
+    border-inline-start: 3px solid var(--accent, #145a50);
+    background: var(--surface, #eef2ec);
+  }
+
+  .article-toc h2 {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  .article-toc ul {
+    padding-inline-start: 1.2rem;
+    margin-block: 0.5rem 0;
+  }
+
+  .article-toc .subsection {
+    margin-inline-start: 1rem;
+  }
+
+  .article-content {
+    min-inline-size: 0;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+
+  .article-content :global(:is(h2, h3, h4, h5, h6)) {
+    margin-block: 1.7em 0.4em;
+    line-height: 1.18;
+    scroll-margin-block-start: 1.5rem;
+  }
+
+  .article-content :global(h2) { font-size: 1.9rem; }
+  .article-content :global(h3) { font-size: 1.45rem; }
+
+  .article-content :global(:is(p, ul, ol, blockquote, figure, pre, table)) {
+    margin-block: 0 1.3em;
+  }
+
+  .article-content :global(:is(ul, ol)) { padding-inline-start: 1.4em; }
+  .article-content :global(li > :is(ol, ul)) { margin-block: 0; }
+
+  .article-content :global(blockquote) {
+    margin-inline: 0;
+    padding-inline-start: 1rem;
+    border-inline-start: 3px solid var(--line, #d5ded8);
+  }
+
+  .article-content :global(pre) {
+    max-inline-size: 100%;
+    padding: 1.1rem;
+    overflow-x: auto;
+    border-radius: 0.4rem;
+    background-color: #192322;
+    color: #f8f7f3;
+    line-height: 1.55;
+    tab-size: 4;
+  }
+
+  .article-content :global(code) { font-size: 0.875em; }
+
+  .article-content :global(:not(pre) > code) {
+    padding: 0.12em 0.3em;
+    border-radius: 0.2rem;
+    background-color: var(--surface, #eef2ec);
+    color: var(--accent, #145a50);
+  }
+
+  .article-content :global(figure) { margin-inline: 0; }
+
+  .article-content :global(img) {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  .article-content :global(figcaption) {
+    margin-block-start: 0.5rem;
+    color: var(--muted, #536361);
+    font-size: 0.875rem;
+  }
+
+  .article-content :global(table) {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.925em;
+  }
+
+  .article-content :global(:is(th, td)) {
+    padding: 0.4rem 0.55rem;
+    border: 1px solid var(--line, #d5ded8);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .article-content :global(th) { background-color: var(--surface, #eef2ec); }
+
+  .article-footer {
+    margin-block-start: 2.5rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--line, #d5ded8);
+  }
+
+  .article-pagination {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+    gap: 0.75rem;
+  }
+
+  .article-pagination a {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--line, #d5ded8);
+  }
+
+  .article-pagination span {
+    color: var(--muted, #536361);
+    font-size: 0.8rem;
+  }
+</style>

@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import SeriesCards from '../components/SeriesCards.astro';
+import { getBlogItems } from '../data/blog';
+import { pathTo } from '../data/site';
+
+const latest = (await getBlogItems()).slice(0, 3);
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="container hero-inner">
+      <div>
+        <p class="eyebrow">Software engineer &amp; AI builder</p>
+        <h1>Mohan Kumar<br />Sagadevan</h1>
+      </div>
+      <div class="hero-copy">
+        <p>I’m a software engineer exploring large language models (LLMs) and building AI agents. I write about what I learn from turning those experiments into working applications.</p>
+        <div class="hero-links">
+          <a class="button" href={pathTo('/blog/')}>Read the blog <span aria-hidden="true">→</span></a>
+          <a class="arrow-link" href={pathTo('/about/')}>About me</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container home-section" aria-labelledby="series-heading">
+    <div class="section-heading">
+      <h2 id="series-heading">Start with a series</h2>
+    </div>
+    <SeriesCards />
+  </section>
+
+  {latest.length > 0 && (
+    <section class="container home-section" aria-labelledby="writing-heading">
+      <div class="section-heading">
+        <h2 id="writing-heading">Latest writing</h2>
+        <a class="arrow-link" href={pathTo('/blog/')}>All posts <span aria-hidden="true">→</span></a>
+      </div>
+      <PostList items={latest} />
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .hero {
+    background: var(--hero);
+    border-block-end: 1px solid var(--line);
+  }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 1.8rem clamp(1rem, 5vw, 4.8rem);
+    padding-block: clamp(3.3rem, 7.5vw, 6.3rem) clamp(2.9rem, 6vw, 5.5rem);
+  }
+  .hero .eyebrow { margin-block-end: 1.15rem; }
+  h1 {
+    margin: 0;
+    font-size: clamp(3.3rem, 8.6vw, 7.65rem);
+    font-weight: 530;
+    letter-spacing: -.06em;
+    line-height: .88;
+  }
+  .hero-copy { padding-block-end: .25rem; }
+  .hero-copy p {
+    max-width: 36ch;
+    margin-block-end: 1.55rem;
+    color: var(--muted);
+    font-size: clamp(1.1rem, 2.3vw, 1.32rem);
+    line-height: 1.52;
+  }
+  .hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.25rem; }
+  .home-section { margin-block-start: clamp(2.5rem, 5.5vw, 4.55rem); }
+  @media (max-width: 48rem) {
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-copy p { max-width: 46ch; }
+  }
+  @media (max-width: 23rem) {
+    h1 { font-size: clamp(2.45rem, 13vw, 3.3rem); }
+  }
+</style>

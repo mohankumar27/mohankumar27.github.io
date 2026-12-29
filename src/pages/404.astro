@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { pathTo } from '../data/site';
+---
+
+<BaseLayout title="Page not found" robots="noindex">
+  <div class="container page-intro">
+    <h1>Page not found</h1>
+    <p>The link may have changed. You can browse the archive to find the article.</p>
+    <a class="button" href={pathTo('/blog/')}>Browse the blog <span aria-hidden="true">→</span></a>
+  </div>
+</BaseLayout>

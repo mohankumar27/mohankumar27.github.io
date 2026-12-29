@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import SeriesCards from '../../components/SeriesCards.astro';
+import { getBlogItems } from '../../data/blog';
+import { pathTo, topics } from '../../data/site';
+
+const posts = await getBlogItems();
+---
+
+<BaseLayout title="Blog" description="Tutorials and projects on Spring AI, LangChain4j, Apache Flink, and practical automation.">
+  <div class="container">
+    <header class="page-intro">
+      <h1>Blog</h1>
+      <p>Tutorials and projects on building AI applications in Java, processing streams, and automating everyday work.</p>
+    </header>
+    <section aria-labelledby="browse-series">
+      <div class="section-heading"><h2 id="browse-series">Series</h2></div>
+      <SeriesCards />
+    </section>
+    <nav class="topics" aria-label="Blog topics">
+      <span>Topics</span>
+      {topics.map((topic) => <a href={pathTo(`/blog/topics/${topic.slug}/`)}>{topic.title}</a>)}
+    </nav>
+    <section aria-labelledby="all-posts">
+      <div class="section-heading"><h2 id="all-posts">All posts</h2></div>
+      {posts.length ? <PostList items={posts} /> : <p>New articles will appear here.</p>}
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .topics { display: flex; align-items: baseline; flex-wrap: wrap; gap: .7rem 1rem; margin-block: 1.55rem 3rem; }
+  .topics span { color: var(--muted); font-weight: 650; }
+  .topics a { padding: .15rem .68rem; border: 1px solid var(--line); border-radius: 2rem; font-weight: 650; text-decoration: none; }
+  .topics a:hover { border-color: var(--accent); text-decoration: underline; }
+</style>
