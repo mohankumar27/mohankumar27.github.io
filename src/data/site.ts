@@ -5,12 +5,14 @@ export const site = {
   medium: 'https://medium.com/@mohankumarsagadevan',
   linkedin: 'https://www.linkedin.com/in/mohan-kumar-sagadevan',
   x: 'https://www.x.com/pandas_6',
+  leetcode: 'https://leetcode.com/u/mohankumar27197/',
 };
 
 export const socialLinks = [
   { label: 'GitHub', href: site.github },
   { label: 'LinkedIn', href: site.linkedin },
   { label: 'X', href: site.x },
+  { label: 'LeetCode', href: site.leetcode },
 ];
 
 export const series = [
