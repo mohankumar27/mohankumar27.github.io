@@ -13,7 +13,7 @@ const latest = (await getBlogItems()).slice(0, 3);
     <div class="container hero-inner">
       <div>
         <p class="eyebrow">Software engineer &amp; AI builder</p>
-        <h1>Mohan Kumar<br />Sagadevan</h1>
+        <h1>Mohan Kumar Sagadevan</h1>
       </div>
       <div class="hero-copy">
         <p>I’m a software engineer exploring large language models (LLMs) and building AI agents. I write about what I learn from turning those experiments into working applications.</p>
@@ -49,35 +49,35 @@ const latest = (await getBlogItems()).slice(0, 3);
     border-block-end: 1px solid var(--line);
   }
   .hero-inner {
+    container-type: inline-size;
     display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-    align-items: end;
-    gap: 1.8rem clamp(1rem, 5vw, 4.8rem);
+    gap: clamp(1.25rem, 3vw, 2.1rem);
     padding-block: clamp(3.3rem, 7.5vw, 6.3rem) clamp(2.9rem, 6vw, 5.5rem);
   }
   .hero .eyebrow { margin-block-end: 1.15rem; }
   h1 {
     margin: 0;
-    font-size: clamp(3.3rem, 8.6vw, 7.65rem);
+    font-size: min(8vw, 6.1rem);
+    font-size: min(8.8cqi, 7rem);
     font-weight: 530;
     letter-spacing: -.06em;
-    line-height: .88;
+    line-height: 1;
+    white-space: nowrap;
   }
-  .hero-copy { padding-block-end: .25rem; }
+  .hero-copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
   .hero-copy p {
-    max-width: 36ch;
-    margin-block-end: 1.55rem;
+    max-width: 53ch;
+    margin: 0;
     color: var(--muted);
     font-size: clamp(1.1rem, 2.3vw, 1.32rem);
     line-height: 1.52;
   }
   .hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.25rem; }
   .home-section { margin-block-start: clamp(2.5rem, 5.5vw, 4.55rem); }
-  @media (max-width: 48rem) {
-    .hero-inner { grid-template-columns: 1fr; }
-    .hero-copy p { max-width: 46ch; }
-  }
-  @media (max-width: 23rem) {
-    h1 { font-size: clamp(2.45rem, 13vw, 3.3rem); }
-  }
 </style>
