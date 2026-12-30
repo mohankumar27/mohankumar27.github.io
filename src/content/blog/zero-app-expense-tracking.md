@@ -16,7 +16,7 @@ Let’s use Gmail and Apps Script to turn those emails into an expense log that 
 
 ## How the Pipeline Works
 
-The entire workflow runs inside your own Google account:
+The base workflow uses Gmail, Apps Script, and Google Sheets. You can add Gemini as a fallback for unfamiliar merchants.
 
 <figure>
 <img src="../../images/medium/figure-d21d2db7bb40fdaa3aecd253.png" alt="Bank alerts pass through a Gmail filter and Apps Script into Google Sheets. The script then updates the email labels." width="1376" height="768" loading="lazy" decoding="async">
@@ -89,11 +89,37 @@ In your Google Sheet, go to **Extensions → Apps Script**. Delete any starter c
 -   Uses resilient regex patterns for common Indian bank alert formats (UPI, Debit Card, Credit Card).
 -   Logs the row to `Expenses`, auto-assigns a category from Category Rules provided in ***inferCategory\_*** method in App Scripts, and moves the email thread to `BankAlerts_Processed` label.
 
+### Categorize unfamiliar merchants with Gemini
+
+My original script used keyword rules for familiar merchants. I still run those rules first, then use the Gemini Decisions API to categorize debit transactions that the rules miss. `gemini-decision-2` picks from a fixed list of categories, including `Uncategorized`. If the confidence score is below `0.60` or the API call fails, the transaction stays `Uncategorized`.
+
+1. Copy the code from my [Gemini categorization Gist](https://gist.github.com/mohankumar27/33bb94ee519c7283b2c0499d15e02902) into `Code.gs`, including `classifyCategoryWithLlm_()`, `safeMerchantName_()`, and `GEMINI_PAYEE_BLOCKLIST`.
+2. In **Apps Script → Project Settings → Script Properties**, add a property named `GEMINI_API_KEY` with your Gemini API key from Google AI Studio.
+3. In `inferCategory_()`, call `classifyCategoryWithLlm_(merchantName, type)` after the keyword rules miss, where `merchantName` is the cleaned merchant name you extracted. Keep ambiguous debit payees `Uncategorized` when you can't identify a merchant.
+
+#### Keep selected payees out of Gemini
+
+Add any payee names you want to keep out of Gemini to the `GEMINI_PAYEE_BLOCKLIST` array in `Code.gs`. Matching ignores capitalization and extra whitespace. For example, adding `"Example Recipient"` also blocks `"EXAMPLE  RECIPIENT"`. If a blocked name reaches the Gemini helper, it returns `Uncategorized` without making an API request. The transaction still gets logged in Sheets.
+
+For eligible transactions, the helper sends the cleaned payee name and transaction type. A personal name that passes the format checks can still be sent if it has no matching blocklist entry. Add the variants your bank uses for a payee you want to block. Pass a merchant name when you can identify one, and keep full email text, UPI IDs, account details, and transaction references out of that field.
+
+#### How often the script uses the API
+
+My trigger runs every 30 minutes and checks for Gmail threads labeled `BankAlerts`. An empty queue makes zero Gemini requests. If a run has six new transactions and only two debits miss the keyword rules and pass the helper's checks, it makes two API requests if both succeed on the first attempt. Each retry is another API call.
+
+Google lists three free-tier limits for Gemini Decision 2. Check your project's active limits in Google AI Studio, since they can change. [Gemini API rate limits](https://ai.google.dev/gemini-api/docs/rate-limits#gemini-decision-2)
+
+| Limit | Free-tier allowance |
+| --- | ---: |
+| Requests per minute (RPM) | 200 |
+| Input tokens per minute (TPM) | 50,000 |
+| Requests per day (RPD) | 10,000 |
+
 ## Step 4: Testing, Edge Cases & Security Tips
 
 -   **Test safely first:** Add label `BankAlerts`to two or three recent bank alerts, including a small UPI payment. Run `parseBankAlertEmails` and check the amount, payee, and category in `Expense Tracker`sheet to see if data is parsed correctly and validate if alert email labels have changed from `BankAlerts` to `BankAlerts_Processsed`.
 -   **Avoid OTP / promo noise:** Make sure your Gmail filter requires keywords like debited, credited, or spent so one-time passwords and credit card marketing emails are ignored.
--   **Why this is private by design:** The script executes solely inside your own Google account. This workflow uses Gmail, Apps Script, and Google Sheets in your Google account. Review the Gmail and Sheets permissions when you first run the script.
+-   **Review permissions:** The base script uses Gmail and Sheets. The optional Gemini helper also makes an external request, so review that permission if you enable it.
 
 ## Step 5: Scheduling Automatic Triggers
 
