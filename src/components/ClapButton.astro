@@ -1,0 +1,130 @@
+---
+interface Props {
+  postId: string;
+}
+
+const { postId } = Astro.props;
+---
+
+<div class="clap-reaction" data-clap-post={postId} hidden>
+  <button type="button" aria-label="Clap for this post" disabled>
+    <span aria-hidden="true">👏</span>
+  </button>
+  <div class="clap-details">
+    <span data-clap-total aria-live="polite">Loading claps…</span>
+    <span data-clap-feedback role="status"></span>
+  </div>
+</div>
+
+<script>
+  const reaction = document.querySelector<HTMLElement>('[data-clap-post]');
+  const button = reaction?.querySelector('button');
+  const totalLabel = reaction?.querySelector('[data-clap-total]');
+  const feedback = reaction?.querySelector('[data-clap-feedback]');
+
+  if (reaction?.dataset.clapPost && button && totalLabel && feedback) {
+    const postId = reaction.dataset.clapPost;
+    const endpoint = `https://blog-claps.mohankumar27197.workers.dev/api/claps/${encodeURIComponent(postId)}`;
+    const visitorKey = 'blog-clap-visitor';
+    const voteKey = `blog-clap-vote:${postId}`;
+    const numberFormat = new Intl.NumberFormat(document.documentElement.lang);
+
+    const showTotal = async (response: Response) => {
+      if (!response.ok) throw new Error('Clap API request failed');
+      const { total } = await response.json();
+      if (!Number.isSafeInteger(total) || total < 0) throw new Error('Invalid clap total');
+      totalLabel.textContent = `${numberFormat.format(total)} ${total === 1 ? 'clap' : 'claps'}`;
+    };
+
+    const markClapped = () => {
+      button.setAttribute('aria-label', 'Clap recorded');
+      button.setAttribute('aria-disabled', 'true');
+    };
+
+    try {
+      const visitorId = localStorage.getItem(visitorKey);
+      if (visitorId && localStorage.getItem(voteKey) === visitorId) markClapped();
+    } catch {
+      // Readers can still see the total when browser storage is blocked.
+    }
+
+    reaction.hidden = false;
+    fetch(endpoint, { signal: AbortSignal.timeout(8000) })
+      .then(showTotal)
+      .catch(() => { totalLabel.textContent = 'Clap count unavailable'; })
+      .finally(() => { button.disabled = false; });
+
+    button.addEventListener('click', async () => {
+      if (button.disabled || button.getAttribute('aria-disabled') === 'true') return;
+      feedback.textContent = '';
+
+      let visitorId: string;
+      try {
+        visitorId = localStorage.getItem(visitorKey) ?? crypto.randomUUID();
+        localStorage.setItem(visitorKey, visitorId);
+      } catch {
+        feedback.textContent = 'Enable browser storage to clap.';
+        return;
+      }
+
+      button.disabled = true;
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'X-Clap-Visitor': visitorId },
+          signal: AbortSignal.timeout(8000),
+        });
+        await showTotal(response);
+        markClapped();
+        button.dataset.celebrate = '';
+        feedback.textContent = 'Thanks for clapping!';
+        try { localStorage.setItem(voteKey, visitorId); } catch { /* The Worker keeps the vote. */ }
+      } catch {
+        feedback.textContent = 'Couldn’t record your clap. Try again.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .clap-reaction:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    margin-block-start: 1.25rem;
+    color: var(--muted);
+    font-size: .875rem;
+  }
+
+  button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.875rem;
+    block-size: 2.875rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+
+  button:disabled { cursor: wait; }
+  button:not(:disabled, [aria-disabled='true']):hover,
+  button[aria-disabled='true'] { border-color: var(--accent); }
+  button[aria-disabled='true'] { cursor: default; }
+
+  .clap-details { display: grid; }
+  [data-clap-total] { font-weight: 650; font-variant-numeric: tabular-nums; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    button[data-celebrate] span { animation: clap-pop 260ms ease-out; }
+    @keyframes clap-pop {
+      50% { transform: scale(1.28) rotate(-8deg); }
+    }
+  }
+</style>
