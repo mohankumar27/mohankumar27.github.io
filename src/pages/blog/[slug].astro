@@ -1,5 +1,6 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
+import ClapButton from '../../components/ClapButton.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate, getPublishedPosts, postPath } from '../../data/blog';
 import { pathTo, series } from '../../data/site';
@@ -62,6 +63,7 @@ const sections = headings.filter(({ depth }) => depth === 2 || depth === 3);
       {tags.length > 0 && <ul class="article-tags" aria-label="Article tags">
         {tags.map((tag) => <li>{tag}</li>)}
       </ul>}
+      <ClapButton postId={post.id} />
     </header>
 
     {sections.length >= 3 && (
