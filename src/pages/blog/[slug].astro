@@ -63,7 +63,6 @@ const sections = headings.filter(({ depth }) => depth === 2 || depth === 3);
       {tags.length > 0 && <ul class="article-tags" aria-label="Article tags">
         {tags.map((tag) => <li>{tag}</li>)}
       </ul>}
-      <ClapButton postId={post.id} />
     </header>
 
     {sections.length >= 3 && (
@@ -80,6 +79,8 @@ const sections = headings.filter(({ depth }) => depth === 2 || depth === 3);
     <div class="reading-width article-content">
       <Content />
     </div>
+
+    <ClapButton postId={post.id} />
 
     {(mediumUrl || previous || next) && (
       <footer class="reading-width article-footer">
