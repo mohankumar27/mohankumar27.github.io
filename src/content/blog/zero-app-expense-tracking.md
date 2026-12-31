@@ -144,7 +144,16 @@ To make this completely hands-off:
 Once the core pipeline is humming, you can extend it in minutes:
 
 -   **Weekly spending digest:** Add a Sunday evening trigger that emails you a one-paragraph summary of total spend and top 3 categories. You can also review the sheet weekly to identify any mismatches and either correct it manually or update the Apps Script.
--   **Data Studio dashboard:** Connect your Google Sheet to Data Studio for interactive monthly trend charts.
+
+## Visualize your expenses in Data Studio
+
+The [live dashboard demo](https://datastudio.google.com/reporting/fcddcac0-7e98-4f7b-ac33-76a71bc37554/page/ub4FG) shows daily trends, a category pie chart, totals, and payees ranked by amount. It runs on the [starter Google Sheet](https://docs.google.com/spreadsheets/d/1cZ_GltM7ZUNCIdkUZkBjw2H6ARYOncQtAStXtQ7AZH4/edit), which contains 30 fictional debit and credit transactions.
+
+1. Open the starter Sheet and choose **File → Make a copy**, or use the Sheet your Apps Script already fills. Keep the `Expenses` tab and the column headers shown in the starter Sheet.
+2. Sign in to Data Studio, open the [dashboard template](https://datastudio.google.com/reporting/fcddcac0-7e98-4f7b-ac33-76a71bc37554/page/ub4FG/preview), and click **Edit and share**. When prompted, choose a Google Sheets data source connected to your `Expenses` tab. To change the source after copying, go to **Resource → Manage added data sources**, edit the demo source’s connection, and click **Reconnect** after choosing your spreadsheet and its `Expenses` tab.
+3. Use **View credits** and **View debits** to switch pages. Your **Month** and **Year** selections carry over. Use **Category** and **Source** to filter the page you’re viewing.
+
+New transactions appear when Data Studio refreshes its Google Sheets data source.
 
 ## **Use Gemini to Adapt the Script**
 
