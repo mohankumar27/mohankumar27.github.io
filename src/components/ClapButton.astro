@@ -6,44 +6,44 @@ interface Props {
 const { postId } = Astro.props;
 ---
 
-<div class="clap-reaction" data-clap-post={postId} hidden>
-  <button type="button" aria-label="Clap for this post" disabled>
-    <span aria-hidden="true">👏</span>
+<div class="reading-width like-reaction" data-like-post={postId} hidden>
+  <button type="button" aria-label="Like this post" disabled>
+    <span aria-hidden="true">👍</span>
   </button>
-  <div class="clap-details">
-    <span data-clap-total aria-live="polite">Loading claps…</span>
-    <span data-clap-feedback role="status"></span>
+  <div class="like-details">
+    <span data-like-total aria-live="polite">Loading likes…</span>
+    <span data-like-feedback role="status"></span>
   </div>
 </div>
 
 <script>
-  const reaction = document.querySelector<HTMLElement>('[data-clap-post]');
+  const reaction = document.querySelector<HTMLElement>('[data-like-post]');
   const button = reaction?.querySelector('button');
-  const totalLabel = reaction?.querySelector('[data-clap-total]');
-  const feedback = reaction?.querySelector('[data-clap-feedback]');
+  const totalLabel = reaction?.querySelector('[data-like-total]');
+  const feedback = reaction?.querySelector('[data-like-feedback]');
 
-  if (reaction?.dataset.clapPost && button && totalLabel && feedback) {
-    const postId = reaction.dataset.clapPost;
+  if (reaction?.dataset.likePost && button && totalLabel && feedback) {
+    const postId = reaction.dataset.likePost;
     const endpoint = `https://blog-claps.mohankumar27197.workers.dev/api/claps/${encodeURIComponent(postId)}`;
     const visitorKey = 'blog-clap-visitor';
     const voteKey = `blog-clap-vote:${postId}`;
     const numberFormat = new Intl.NumberFormat(document.documentElement.lang);
 
     const showTotal = async (response: Response) => {
-      if (!response.ok) throw new Error('Clap API request failed');
+      if (!response.ok) throw new Error('Like API request failed');
       const { total } = await response.json();
-      if (!Number.isSafeInteger(total) || total < 0) throw new Error('Invalid clap total');
-      totalLabel.textContent = `${numberFormat.format(total)} ${total === 1 ? 'clap' : 'claps'}`;
+      if (!Number.isSafeInteger(total) || total < 0) throw new Error('Invalid like total');
+      totalLabel.textContent = `${numberFormat.format(total)} ${total === 1 ? 'like' : 'likes'}`;
     };
 
-    const markClapped = () => {
-      button.setAttribute('aria-label', 'Clap recorded');
+    const markLiked = () => {
+      button.setAttribute('aria-label', 'Liked this post');
       button.setAttribute('aria-disabled', 'true');
     };
 
     try {
       const visitorId = localStorage.getItem(visitorKey);
-      if (visitorId && localStorage.getItem(voteKey) === visitorId) markClapped();
+      if (visitorId && localStorage.getItem(voteKey) === visitorId) markLiked();
     } catch {
       // Readers can still see the total when browser storage is blocked.
     }
@@ -51,7 +51,7 @@ const { postId } = Astro.props;
     reaction.hidden = false;
     fetch(endpoint, { signal: AbortSignal.timeout(8000) })
       .then(showTotal)
-      .catch(() => { totalLabel.textContent = 'Clap count unavailable'; })
+      .catch(() => { totalLabel.textContent = 'Like count unavailable'; })
       .finally(() => { button.disabled = false; });
 
     button.addEventListener('click', async () => {
@@ -63,7 +63,7 @@ const { postId } = Astro.props;
         visitorId = localStorage.getItem(visitorKey) ?? crypto.randomUUID();
         localStorage.setItem(visitorKey, visitorId);
       } catch {
-        feedback.textContent = 'Enable browser storage to clap.';
+        feedback.textContent = 'Enable browser storage to like this post.';
         return;
       }
 
@@ -75,12 +75,12 @@ const { postId } = Astro.props;
           signal: AbortSignal.timeout(8000),
         });
         await showTotal(response);
-        markClapped();
+        markLiked();
         button.dataset.celebrate = '';
-        feedback.textContent = 'Thanks for clapping!';
+        feedback.textContent = 'Thanks for liking this post!';
         try { localStorage.setItem(voteKey, visitorId); } catch { /* The Worker keeps the vote. */ }
       } catch {
-        feedback.textContent = 'Couldn’t record your clap. Try again.';
+        feedback.textContent = 'Couldn’t record your like. Try again.';
       } finally {
         button.disabled = false;
       }
@@ -89,7 +89,7 @@ const { postId } = Astro.props;
 </script>
 
 <style>
-  .clap-reaction:not([hidden]) {
+  .like-reaction:not([hidden]) {
     display: flex;
     align-items: center;
     gap: .7rem;
@@ -118,12 +118,12 @@ const { postId } = Astro.props;
   button[aria-disabled='true'] { border-color: var(--accent); }
   button[aria-disabled='true'] { cursor: default; }
 
-  .clap-details { display: grid; }
-  [data-clap-total] { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .like-details { display: grid; }
+  [data-like-total] { font-weight: 650; font-variant-numeric: tabular-nums; }
 
   @media (prefers-reduced-motion: no-preference) {
-    button[data-celebrate] span { animation: clap-pop 260ms ease-out; }
-    @keyframes clap-pop {
+    button[data-celebrate] span { animation: like-pop 260ms ease-out; }
+    @keyframes like-pop {
       50% { transform: scale(1.28) rotate(-8deg); }
     }
   }
