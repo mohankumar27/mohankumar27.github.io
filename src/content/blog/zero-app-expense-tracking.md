@@ -149,6 +149,16 @@ Once the core pipeline is humming, you can extend it in minutes:
 
 The [live dashboard demo](https://datastudio.google.com/reporting/fcddcac0-7e98-4f7b-ac33-76a71bc37554/page/ub4FG) shows daily trends, a category pie chart, totals, and payees ranked by amount. It runs on the [starter Google Sheet](https://docs.google.com/spreadsheets/d/1cZ_GltM7ZUNCIdkUZkBjw2H6ARYOncQtAStXtQ7AZH4/edit), which contains 30 fictional debit and credit transactions.
 
+<figure>
+<img src="../../images/medium/expense-tracker-dashboard.png" alt="Debits dashboard with spending totals, filters, trend chart, category pie chart, and payee rankings." width="2346" height="1574" loading="lazy" decoding="async">
+<figcaption>Debits view of the Expense Tracker template with fictional transactions.</figcaption>
+</figure>
+
+<figure>
+<img src="../../images/medium/expense-tracker-credits-dashboard.png" alt="Credits dashboard with credit totals, filters, trend chart, category pie chart, and payee rankings." width="2346" height="1574" loading="lazy" decoding="async">
+<figcaption>Credits view of the Expense Tracker template with fictional transactions.</figcaption>
+</figure>
+
 1. Open the starter Sheet and choose **File → Make a copy**, or use the Sheet your Apps Script already fills. Keep the `Expenses` tab and the column headers shown in the starter Sheet.
 2. Sign in to Data Studio, open the [dashboard template](https://datastudio.google.com/reporting/fcddcac0-7e98-4f7b-ac33-76a71bc37554/page/ub4FG/preview), and click **Edit and share**. When prompted, choose a Google Sheets data source connected to your `Expenses` tab. To change the source after copying, go to **Resource → Manage added data sources**, edit the demo source’s connection, and click **Reconnect** after choosing your spreadsheet and its `Expenses` tab.
 3. Use **View credits** and **View debits** to switch pages. Your **Month** and **Year** selections carry over. Use **Category** and **Source** to filter the page you’re viewing.
